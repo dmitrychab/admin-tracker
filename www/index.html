@@ -5,19 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Admin Tracker PRO</title>
 <style>
-:root{--bg:#0D0D0D;--card:#161720;--cyan:#00F0FF;--pink:#FF007F;--green:#00FF66;--red:#FF2A4B;--muted:#8A93A2}
+:root{--bg:#0D0D0D;--card:#161720;--cyan:#00F0FF;--pink:#FF007F;--green:#00FF66;--red:#FF2A4B;--warn:#FFB800;--muted:#8A93A2}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:#0D0D0D;color:#F5F7FA;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh}
 .app{max-width:460px;margin:0 auto;min-height:100vh;background:radial-gradient(circle at 15% 10%,rgba(0,240,255,.09),transparent 42%),radial-gradient(circle at 85% 30%,rgba(255,0,127,.09),transparent 45%),#0D0D0D;display:flex;flex-direction:column;padding-bottom:82px}
 .hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 8px}
-.title{font-size:19px;font-weight:800;color:var(--cyan);text-shadow:0 0 12px rgba(0,240,255,.4)}
+.title{font-size:19px;font-weight:800;color:var(--cyan)}
 .prof{width:40px;height:40px;border-radius:13px;background:#161A24;border:1px solid rgba(0,240,255,.45);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
 .scr{display:none;padding:0 16px 18px;flex-direction:column;gap:12px}
 .scr.on{display:flex}
-.auth{min-height:100vh;max-width:460px;margin:0 auto;padding:24px 18px;display:flex;flex-direction:column;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 15%,rgba(0,240,255,.12),transparent 50%),#0D0D0D}
+.auth,.ban-scr{min-height:100vh;max-width:460px;margin:0 auto;padding:24px 18px;display:flex;flex-direction:column;justify-content:center;gap:16px;background:#0D0D0D}
 .atabs{display:flex;gap:8px}
 .atab{flex:1;padding:11px;border-radius:14px;background:#161720;border:1px solid rgba(255,255,255,.12);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
 .atab.on{border-color:var(--cyan);color:#fff;background:rgba(0,240,255,.15)}
+.mute-bar{margin:0 16px 8px;background:rgba(255,184,0,.15);border:1px solid var(--warn);border-radius:14px;padding:10px 12px;font-size:12px;color:var(--warn);font-weight:700;display:none}
 .adm-bar{background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.35);border-radius:18px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .adm-nick{font-size:15px;font-weight:800;color:#fff}
 .adm-rank{font-size:11px;color:var(--cyan);margin-top:2px;font-weight:600}
@@ -72,6 +73,16 @@ html,body{background:#0D0D0D;color:#F5F7FA;font-family:-apple-system,BlinkMacSys
 </head>
 <body>
 
+<div id="banScreen" class="ban-scr" style="display:none">
+  <div class="panel" style="border-color:var(--red);text-align:center">
+    <div style="font-size:40px">⛔</div>
+    <div style="font-size:18px;font-weight:800;color:var(--red)">ДОСТУП ЗАБЛОКИРОВАН</div>
+    <div class="sm" style="font-size:13px;color:#fff" id="banReasonTxt">Вам выдан бан Основателем.</div>
+    <button class="cpbtn" style="background:var(--red)" onclick="checkSanctions()">Проверить статус</button>
+    <button class="mbtn" style="padding:10px" onclick="logout()">Выйти из аккаунта</button>
+  </div>
+</div>
+
 <div id="authScreen" class="auth">
   <div style="text-align:center">
     <div class="title" style="font-size:24px">Admin Tracker PRO</div>
@@ -90,10 +101,9 @@ html,body{background:#0D0D0D;color:#F5F7FA;font-family:-apple-system,BlinkMacSys
         <option value="Администратор">Администратор</option>
         <option value="Ст. Администратор">Ст. Администратор</option>
         <option value="Куратор / ЗГА">Куратор / ЗГА</option>
-        <option value="Главный Администратор">Главный Администратор</option>
       </select>
     </div>
-    <div class="fld"><label>Пароль</label><input id="aPass" type="password" placeholder="Придумайте пароль"></div>
+    <div class="fld"><label>Пароль</label><input id="aPass" type="password" placeholder="Введите пароль"></div>
     <button class="cpbtn" id="authBtn" onclick="doAuth()">Зарегистрироваться</button>
   </div>
 </div>
@@ -103,12 +113,13 @@ html,body{background:#0D0D0D;color:#F5F7FA;font-family:-apple-system,BlinkMacSys
     <div class="title">Admin Tracker PRO</div>
     <button class="prof" onclick="go('stats')" title="Статистика">📊</button>
   </header>
+  <div id="muteBar" class="mute-bar"></div>
 
   <main id="s-home" class="scr on">
     <div class="adm-bar">
       <div onclick="go('settings')">
-        <div class="adm-nick" id="admNick">👤 Logan_Vercetti</div>
-        <div class="adm-rank" id="admRank">Администратор</div>
+        <div class="adm-nick" id="admNick">👤 Admin</div>
+        <div class="adm-rank" id="admRank">Администратор • Выговоры: 0/3</div>
       </div>
       <div class="adm-time">
         <div class="adm-t1" id="curTxt">Смена: 00:00:00</div>
@@ -120,7 +131,7 @@ html,body{background:#0D0D0D;color:#F5F7FA;font-family:-apple-system,BlinkMacSys
       <div class="card c-cyan">
         <div>
           <div class="chead" style="color:var(--cyan)">🛡 Репорты</div>
-          <div class="big" id="repC">42</div>
+          <div class="big" id="repC">0</div>
           <div class="sm">Отвечено сегодня</div>
           <div class="sm" style="color:var(--cyan);margin-top:4px">В очереди: <span id="qC">3</span></div>
         </div>
@@ -134,7 +145,7 @@ html,body{background:#0D0D0D;color:#F5F7FA;font-family:-apple-system,BlinkMacSys
         <div>
           <div class="chead" style="color:var(--pink)">📄 Формы</div>
           <div class="sm" style="color:#fff;font-weight:600;margin-top:8px">Быстрый ответ</div>
-          <div class="sm">За смену: <span id="frmC">7</span></div>
+          <div class="sm">За смену: <span id="frmC">0</span></div>
         </div>
         <div>
           <div class="pbtn" onclick="go('forms')">Написать наказание</div>
@@ -162,18 +173,15 @@ html,body{background:#0D0D0D;color:#F5F7FA;font-family:-apple-system,BlinkMacSys
       </div>
       <div id="teamList" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
-    <div class="panel">
-      <div class="stitle" style="color:var(--pink)">История ваших смен</div>
-      <div id="shiftHist" style="display:flex;flex-direction:column;gap:6px"></div>
-    </div>
+    <div class="panel"><div class="stitle" style="color:var(--pink)">История ваших смен</div><div id="shiftHist" style="display:flex;flex-direction:column;gap:6px"></div></div>
   </section>
 
   <section id="s-proofs" class="scr">
     <div class="panel">
-      <div class="stitle">Добавить доказательства (Доквы)</div>
-      <div class="fld"><label>Ник нарушителя</label><input id="pNick" placeholder="Например: Dante_Moretti"></div>
-      <div class="fld"><label>Номер жалобы</label><input id="pNum" placeholder="Например: 1402"></div>
-      <div class="fld"><label>Ссылка на доквы</label><input id="pUrl" placeholder="https://youtu.be/... или imgur.com/..."></div>
+      <div class="stitle">Добавить доказательства</div>
+      <div class="fld"><label>Ник нарушителя</label><input id="pNick" placeholder="Dante_Moretti"></div>
+      <div class="fld"><label>Номер жалобы</label><input id="pNum" placeholder="1402"></div>
+      <div class="fld"><label>Ссылка на доквы</label><input id="pUrl" placeholder="https://youtu.be/..."></div>
       <button class="cpbtn" onclick="addProof()">Сохранить доквы</button>
     </div>
     <div class="panel">
@@ -185,7 +193,7 @@ html,body{background:#0D0D0D;color:#F5F7FA;font-family:-apple-system,BlinkMacSys
 
   <section id="s-forms" class="scr">
     <div class="panel">
-      <div class="stitle">Редактор форм и наказаний</div>
+      <div class="stitle">Редактор форм</div>
       <div class="chips">
         <button class="chip" onclick="tpl('warn')">Выдать варн</button>
         <button class="chip" onclick="tpl('unban')">Снять бан</button>
@@ -194,21 +202,15 @@ html,body{background:#0D0D0D;color:#F5F7FA;font-family:-apple-system,BlinkMacSys
       <div class="fld"><label>Ник или ID нарушителя</label><input id="tnick" value="Dante_Moretti" oninput="upd()"></div>
       <div class="fld"><label>Пункт правил</label>
         <select id="rule" onchange="upd()">
-          <option value="2.1 DM (Убийство без причины)">п. 2.1 DM</option>
-          <option value="2.2 DB (Нанесение урона авто)">п. 2.2 DB</option>
-          <option value="2.3 PG (PowerGaming)">п. 2.3 PG</option>
-          <option value="3.1 MG (MetaGaming)">п. 3.1 MG</option>
-          <option value="4.1 NonRP поведение">п. 4.1 NonRP</option>
-          <option value="5.2 Уход от RP">п. 5.2 Уход от RP</option>
+          <option value="2.1 DM">п. 2.1 DM</option><option value="2.2 DB">п. 2.2 DB</option>
+          <option value="2.3 PG">п. 2.3 PG</option><option value="3.1 MG">п. 3.1 MG</option>
+          <option value="4.1 NonRP">п. 4.1 NonRP</option><option value="5.2 Уход от RP">п. 5.2 Уход от RP</option>
         </select>
       </div>
-      <div class="fld"><label>Тип наказания</label>
+      <div class="fld"><label>Наказание</label>
         <select id="pun" onchange="upd()">
-          <option value="Jail 60 min">Jail 60 min</option>
-          <option value="Jail 120 min">Jail 120 min</option>
-          <option value="Warn">Warn</option>
-          <option value="Ban 3 дня">Ban 3 дня</option>
-          <option value="Mute 30 min">Mute 30 min</option>
+          <option value="Jail 60 min">Jail 60 min</option><option value="Jail 120 min">Jail 120 min</option>
+          <option value="Warn">Warn</option><option value="Ban 3 дня">Ban 3 дня</option><option value="Mute 30 min">Mute 30 min</option>
         </select>
       </div>
       <div class="fld"><label>Готовый текст</label><div class="prev" id="fprev"></div></div>
@@ -221,7 +223,7 @@ html,body{background:#0D0D0D;color:#F5F7FA;font-family:-apple-system,BlinkMacSys
     <div class="panel">
       <div class="stitle">Эффективность</div>
       <div class="srow"><span>Средняя скорость ответа</span><span style="color:var(--green);font-weight:700">14 сек</span></div>
-      <div class="srow"><span>Закрыто за неделю</span><span style="color:var(--cyan);font-weight:700">286 репортов</span></div>
+      <div class="srow"><span>Выговоры</span><span id="warnStat" style="color:var(--warn);font-weight:700">0 / 3</span></div>
     </div>
   </section>
 
@@ -229,8 +231,7 @@ html,body{background:#0D0D0D;color:#F5F7FA;font-family:-apple-system,BlinkMacSys
     <div class="panel">
       <div class="stitle">Профиль и база</div>
       <div class="fld"><label>Ваш ник</label><input id="anick"></div>
-      <div class="fld"><label>Должность</label><input id="arank"></div>
-      <div class="fld"><label>Ссылка Firebase (для общего Состава)</label><input id="dburl" placeholder="https://...-rtdb.europe-west1.firebasedatabase.app"></div>
+      <div class="fld"><label>Ссылка Firebase</label><input id="dburl"></div>
       <button class="cpbtn" onclick="svCfg()">Сохранить настройки</button>
       <button class="rbtn" style="padding:11px" onclick="rst()">Сбросить счетчики дня</button>
       <button class="mbtn" style="border-color:var(--red);color:var(--red);padding:11px" onclick="logout()">Выйти из аккаунта</button>
@@ -250,20 +251,29 @@ html,body{background:#0D0D0D;color:#F5F7FA;font-family:-apple-system,BlinkMacSys
 <div class="mb" id="mod"><div class="mc"><div class="stitle" id="mt"></div><div class="prev" id="mbd"></div><div style="display:flex;gap:10px"><button class="cpbtn" onclick="cp(document.getElementById('mbd').textContent);cMod()">Скопировать</button><button class="mbtn" style="padding:0 14px" onclick="cMod()">Закрыть</button></div></div></div>
 
 <script>
-var DEFAULT_DB='https://admin-tracer-default-rtdb.europe-west1.firebasedatabase.app/';
+var DEFAULT_DB='https://admin-tracer-default-rtdb.europe-west1.firebasedatabase.app';
 function gs(k,d){try{var v=localStorage.getItem(k);return v!==null?v:d}catch(e){return d}}
 function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function gj(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function gj(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v)||d:d}catch(e){return d}}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
 var authMode='reg';
 var S={
   auth:+gs('at_auth',0),n:gs('at_n',''),rank:gs('at_rk','Администратор'),
-  r:+gs('at_r',42),q:3,f:+gs('at_f',7),db:gs('at_db',DEFAULT_DB),
+  r:+gs('at_r',0),q:3,f:+gs('at_f',0),db:gs('at_db','')||DEFAULT_DB,
   on:+gs('at_on',0),st:+gs('at_st',0),day:+gs('at_day',0),last:+gs('at_last',0),
+  banned:false,banReason:'',muted:false,muteReason:'',warns:0,
   users:gj('at_users',{}),proofs:gj('at_proofs',[]),hist:gj('at_hist',[]),
-  iv:null,tiv:null,team:null
+  iv:null,tiv:null,siv:null,team:null
 };
+
+function cleanDb(){return (S.db||'').trim().replace(/\/+$/,'')}
+function admKey(){return (S.n||'Admin').replace(/[.#$\[\]\/ ]+/g,'_')}
+
+function logAct(act){
+  var u=cleanDb();if(!u||!S.auth)return;
+  fetch(u+'/logs.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nick:S.n,rank:S.rank,act:act,ts:Date.now()})}).catch(function(){});
+}
 
 function setAuthMode(m){
   authMode=m;
@@ -280,111 +290,118 @@ function doAuth(){
   if(!name||!pass){tst('Введите имя и пароль!');return}
   var key=name.toLowerCase();
   if(authMode==='reg'){
-    S.users[key]={name:name,rank:rank,pass:pass};
-    ss('at_users',JSON.stringify(S.users));
-    loginOk(name,rank);
-    tst('Регистрация успешна!');
+    S.users[key]={name:name,rank:rank,pass:pass};ss('at_users',JSON.stringify(S.users));
+    loginOk(name,rank,'Зарегистрировался ('+rank+')');
   }else{
     var u=S.users[key];
-    if(u&&u.pass===pass){loginOk(u.name,u.rank);tst('С возвращением!');return}
+    if(u&&u.pass===pass){loginOk(u.name,u.rank,'Вошел в аккаунт');return}
     var db=cleanDb();
     if(db){
-      var fkey=name.replace(/[.#$\[\]\/ ]+/g,'_');
-      fetch(db+'/admins/'+encodeURIComponent(fkey)+'.json').then(function(r){return r.json()}).then(function(d){
-        if(d&&d.pass===pass){loginOk(d.nick||name,d.rank||'Администратор');tst('Вход выполнен!');}
+      fetch(db+'/admins/'+encodeURIComponent(name.replace(/[.#$\[\]\/ ]+/g,'_'))+'.json').then(function(r){return r.json()}).then(function(d){
+        if(d&&d.pass===pass)loginOk(d.nick||name,d.rank||'Администратор','Вошел в аккаунт');
         else tst('Неверное имя или пароль!');
       }).catch(function(){tst('Неверное имя или пароль!')});
-    }else{tst('Неверное имя или пароль!')}
+    }else tst('Неверное имя или пароль!');
   }
 }
 
-function loginOk(name,rank){
-  S.auth=1;S.n=name;S.rank=rank;
-  ss('at_auth',1);ss('at_n',name);ss('at_rk',rank);
-  init();syncMe();
+function loginOk(name,rank,msg){
+  S.auth=1;S.n=name;S.rank=rank;ss('at_auth',1);ss('at_n',name);ss('at_rk',rank);
+  init();syncMe(true);logAct(msg);tst('Успешно!');
 }
 
 function logout(){
-  S.auth=0;ss('at_auth',0);clearInterval(S.iv);clearInterval(S.tiv);
+  logAct('Вышел из аккаунта');
+  S.auth=0;S.banned=false;ss('at_auth',0);clearInterval(S.iv);clearInterval(S.tiv);clearInterval(S.siv);
+  document.getElementById('banScreen').style.display='none';
   document.getElementById('mainApp').style.display='none';
   document.getElementById('authScreen').style.display='flex';
 }
 
-function ft(s){return[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(function(x){return String(x).padStart(2,'0')}).join(':')}
-function curSec(){return S.on?Math.max(0,Math.floor((Date.now()-S.st)/1000)):0}
-function cleanDb(){return (S.db||'').trim().replace(/\/+$/,'')}
-
-function syncMe(){
+function syncMe(sendRank){
   var u=cleanDb();if(!u||!S.auth)return;
-  var key=S.n.replace(/[.#$\[\]\/ ]+/g,'_')||'Admin';
-  var pass=(S.users[S.n.toLowerCase()]||{}).pass||'';
-  fetch(u+'/admins/'+encodeURIComponent(key)+'.json',{
-    method:'PUT',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({nick:S.n,rank:S.rank,pass:pass,onDuty:!!S.on,shiftStart:S.st,daySeconds:S.day,lastShift:S.last,reports:S.r,updatedAt:Date.now()})
+  var body={nick:S.n,onDuty:!!S.on,shiftStart:S.st,daySeconds:S.day,lastShift:S.last,reports:S.r,updatedAt:Date.now()};
+  var pass=(S.users[S.n.toLowerCase()]||{}).pass;
+  if(pass)body.pass=pass;
+  if(sendRank)body.rank=S.rank;
+  fetch(u+'/admins/'+encodeURIComponent(admKey())+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(function(){});
+}
+
+function checkSanctions(){
+  var u=cleanDb();if(!u||!S.auth)return;
+  fetch(u+'/admins/'+encodeURIComponent(admKey())+'.json').then(function(r){return r.json()}).then(function(d){
+    if(!d)return;
+    S.banned=!!d.banned;S.banReason=d.banReason||'Нарушение правил';
+    S.muted=!!d.muted;S.muteReason=d.muteReason||'Без причины';
+    S.warns=d.warns||0;
+    if(d.rank&&d.rank!==S.rank){S.rank=d.rank;ss('at_rk',d.rank);}
+    if(typeof d.daySeconds==='number'&&d.daySeconds===0&&S.day>0&&!S.on){S.day=0;S.r=d.reports||0;ss('at_day',0);ss('at_r',S.r);}
+    applySanctionUI();
   }).catch(function(){});
 }
 
+function applySanctionUI(){
+  if(S.banned){
+    if(S.on){S.on=0;ss('at_on',0);clearInterval(S.iv);syncMe();}
+    document.getElementById('mainApp').style.display='none';
+    document.getElementById('banScreen').style.display='flex';
+    document.getElementById('banReasonTxt').textContent='Причина: '+S.banReason;
+    return;
+  }
+  document.getElementById('banScreen').style.display='none';
+  if(S.auth)document.getElementById('mainApp').style.display='flex';
+  var mb=document.getElementById('muteBar');
+  if(S.muted){mb.style.display='block';mb.textContent='🔇 ВАМ ВЫДАН МУТ: '+S.muteReason+' (действия ограничены)';}
+  else mb.style.display='none';
+  document.getElementById('admRank').textContent=S.rank+' • Выговоры: '+S.warns+'/3';
+  document.getElementById('warnStat').textContent=S.warns+' / 3';
+}
+
+function ft(s){return[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(function(x){return String(x).padStart(2,'0')}).join(':')}
+function curSec(){return S.on?Math.max(0,Math.floor((Date.now()-S.st)/1000)):0}
+
 function loadTeam(){
-  var u=cleanDb();
-  renderShiftHist();
-  if(!u){S.team=null;renderTeam();return;}
-  document.getElementById('teamList').innerHTML='<div class="sm">Загрузка состава...</div>';
-  fetch(u+'/admins.json').then(function(r){return r.json()}).then(function(d){S.team=d||{};renderTeam();}).catch(function(){S.team=null;renderTeam();});
+  var u=cleanDb();renderShiftHist();if(!u){S.team=null;renderTeam();return;}
+  fetch(u+'/admins.json').then(function(r){return r.json()}).then(function(d){S.team=d||{};renderTeam();}).catch(function(){});
 }
 
 function renderTeam(){
-  var box=document.getElementById('teamList');
-  var c=curSec(),tot=S.day+c;
+  var box=document.getElementById('teamList'),c=curSec(),tot=S.day+c;
   if(S.team&&Object.keys(S.team).length){
     var list=Object.keys(S.team).map(function(k){return S.team[k]}).filter(Boolean);
     list.sort(function(a,b){return (b.onDuty?1:0)-(a.onDuty?1:0)});
     box.innerHTML=list.map(function(a){
       var ac=a.onDuty?Math.max(0,Math.floor((Date.now()-(a.shiftStart||Date.now()))/1000)):0;
       var at=(a.daySeconds||0)+ac;
-      return '<div class="tcard '+(a.onDuty?'on':'')+'"><div><div style="font-size:14px;font-weight:700"><span class="dot '+(a.onDuty?'on':'')+'"></span>'+esc(a.nick)+'</div><div class="sm" style="color:var(--cyan)">'+esc(a.rank||'Админ')+'</div><div class="sm" style="margin-top:2px">'+(a.onDuty?'В смене: '+ft(ac):'Посл. смена: '+ft(a.lastShift||0))+'</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:700;color:var(--green)">'+ft(at)+'</div><div class="sm">🛡 '+(a.reports||0)+' реп.</div></div></div>';
-    }).join('');
-    return;
+      return '<div class="tcard '+(a.onDuty?'on':'')+'"><div><div style="font-size:14px;font-weight:700"><span class="dot '+(a.onDuty?'on':'')+'"></span>'+esc(a.nick)+(a.banned?' ⛔':'')+(a.muted?' 🔇':'')+'</div><div class="sm" style="color:var(--cyan)">'+esc(a.rank||'Админ')+'</div><div class="sm">'+(a.onDuty?'В смене: '+ft(ac):'Посл.: '+ft(a.lastShift||0))+'</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:700;color:var(--green)">'+ft(at)+'</div><div class="sm">🛡 '+(a.reports||0)+' реп.</div></div></div>';
+    }).join('');return;
   }
-  var html='<div class="tcard '+(S.on?'on':'')+'"><div><div style="font-size:14px;font-weight:700"><span class="dot '+(S.on?'on':'')+'"></span>'+esc(S.n)+' (Вы)</div><div class="sm" style="color:var(--cyan)">'+esc(S.rank)+'</div><div class="sm" style="margin-top:2px">'+(S.on?'В смене: '+ft(c):'Посл. смена: '+ft(S.last))+'</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:700;color:var(--green)">'+ft(tot)+'</div><div class="sm">🛡 '+S.r+' реп.</div></div></div>';
-  Object.keys(S.users).forEach(function(k){
-    var u=S.users[k];
-    if(u.name!==S.n)html+='<div class="tcard"><div><div style="font-size:14px;font-weight:700"><span class="dot"></span>'+esc(u.name)+'</div><div class="sm" style="color:var(--cyan)">'+esc(u.rank)+'</div></div><div class="sm">На этом устройстве</div></div>';
-  });
-  box.innerHTML=html;
+  box.innerHTML='<div class="tcard '+(S.on?'on':'')+'"><div><div style="font-size:14px;font-weight:700"><span class="dot '+(S.on?'on':'')+'"></span>'+esc(S.n)+' (Вы)</div><div class="sm" style="color:var(--cyan)">'+esc(S.rank)+'</div><div class="sm">'+(S.on?'В смене: '+ft(c):'Посл.: '+ft(S.last))+'</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:700;color:var(--green)">'+ft(tot)+'</div><div class="sm">🛡 '+S.r+' реп.</div></div></div>';
 }
 
 function renderShiftHist(){
   var box=document.getElementById('shiftHist');
   if(!S.hist.length){box.innerHTML='<div class="sm">Завершенных смен пока нет.</div>';return;}
-  box.innerHTML=S.hist.slice(0,10).map(function(h){
-    return '<div class="srow"><span>'+esc(h.date)+' • '+esc(h.nick)+'</span><span style="color:var(--green);font-weight:700">'+ft(h.sec)+'</span></div>';
-  }).join('');
+  box.innerHTML=S.hist.slice(0,10).map(function(h){return '<div class="srow"><span>'+esc(h.date)+' • '+esc(h.nick)+'</span><span style="color:var(--green);font-weight:700">'+ft(h.sec)+'</span></div>';}).join('');
 }
 
 function addProof(){
-  var nick=document.getElementById('pNick').value.trim();
-  var num=document.getElementById('pNum').value.trim();
-  var url=document.getElementById('pUrl').value.trim();
+  if(S.muted){tst('У вас мут!');return}
+  var nick=document.getElementById('pNick').value.trim(),num=document.getElementById('pNum').value.trim(),url=document.getElementById('pUrl').value.trim();
   if(!nick||!num||!url){tst('Заполните все 3 поля!');return}
-  S.proofs.unshift({id:Date.now(),nick:nick,num:num,url:url,date:new Date().toLocaleDateString('ru-RU'),by:S.n});
-  ss('at_proofs',JSON.stringify(S.proofs));
+  var item={id:Date.now(),nick:nick,num:num,url:url,date:new Date().toLocaleDateString('ru-RU'),by:S.n};
+  S.proofs.unshift(item);ss('at_proofs',JSON.stringify(S.proofs));
+  var u=cleanDb();if(u)fetch(u+'/proofs/'+item.id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(item)}).catch(function(){});
+  logAct('Добавил доквы: ЖБ №'+num+' на '+nick);
   document.getElementById('pNick').value='';document.getElementById('pNum').value='';document.getElementById('pUrl').value='';
   renderProofs();tst('Доквы сохранены!');
 }
 
-function delProof(id){
-  S.proofs=S.proofs.filter(function(p){return p.id!==id});
-  ss('at_proofs',JSON.stringify(S.proofs));renderProofs();tst('Удалено');
-}
-
-function copyProof(id){
-  var p=S.proofs.find(function(x){return x.id===id});if(!p)return;
-  cp('Жалоба №'+p.num+' | Нарушитель: '+p.nick+' | Доквы: '+p.url);
-}
+function delProof(id){S.proofs=S.proofs.filter(function(p){return p.id!==id});ss('at_proofs',JSON.stringify(S.proofs));renderProofs();logAct('Удалил докву #'+id);}
+function copyProof(id){var p=S.proofs.find(function(x){return x.id===id});if(!p)return;cp('Жалоба №'+p.num+' | Нарушитель: '+p.nick+' | Доквы: '+p.url);logAct('Скопировал докву ЖБ №'+p.num);}
 
 function renderProofs(){
-  var q=(document.getElementById('pSearch').value||'').toLowerCase().trim();
-  var box=document.getElementById('proofList');
+  var q=(document.getElementById('pSearch').value||'').toLowerCase().trim(),box=document.getElementById('proofList');
   var list=S.proofs.filter(function(p){return !q||p.nick.toLowerCase().indexOf(q)>-1||String(p.num).toLowerCase().indexOf(q)>-1});
   if(!list.length){box.innerHTML='<div class="sm">Список докв пуст.</div>';return;}
   box.innerHTML=list.map(function(p){
@@ -394,24 +411,16 @@ function renderProofs(){
 
 function drawTime(){
   var c=curSec(),tot=S.day+c,tm=document.getElementById('tmr');
-  if(S.on){
-    tm.textContent=ft(c);document.getElementById('curTxt').textContent='В смене: '+ft(c);document.getElementById('curTxt').style.color='var(--green)';
-  }else{
-    tm.textContent=ft(S.last);document.getElementById('curTxt').textContent='Посл.: '+ft(S.last);document.getElementById('curTxt').style.color='var(--cyan)';
-  }
+  if(S.on){tm.textContent=ft(c);document.getElementById('curTxt').textContent='В смене: '+ft(c);document.getElementById('curTxt').style.color='var(--green)';}
+  else{tm.textContent=ft(S.last);document.getElementById('curTxt').textContent='Посл.: '+ft(S.last);document.getElementById('curTxt').style.color='var(--cyan)';}
   document.getElementById('dayTxt').textContent='Всего: '+ft(tot);
   if(document.getElementById('s-team').classList.contains('on'))renderTeam();
 }
 
 function setDutyUI(){
   var b=document.getElementById('dbtn'),t=document.getElementById('dtxt'),h=document.getElementById('dhnt'),tm=document.getElementById('tmr');
-  if(S.on){
-    b.classList.add('on');tm.classList.add('on');t.textContent='ON DUTY';h.textContent='Смена идет';
-    if(!S.iv)S.iv=setInterval(drawTime,1000);
-  }else{
-    b.classList.remove('on');tm.classList.remove('on');t.textContent='OFF DUTY';h.textContent='Нажмите для начала';
-    clearInterval(S.iv);S.iv=null;
-  }
+  if(S.on){b.classList.add('on');tm.classList.add('on');t.textContent='ON DUTY';h.textContent='Смена идет';if(!S.iv)S.iv=setInterval(drawTime,1000);}
+  else{b.classList.remove('on');tm.classList.remove('on');t.textContent='OFF DUTY';h.textContent='Нажмите для начала';clearInterval(S.iv);S.iv=null;}
   drawTime();
 }
 
@@ -419,62 +428,66 @@ function init(){
   if(!S.auth){document.getElementById('authScreen').style.display='flex';document.getElementById('mainApp').style.display='none';return;}
   document.getElementById('authScreen').style.display='none';
   document.getElementById('mainApp').style.display='flex';
-  document.getElementById('repC').textContent=S.r;
-  document.getElementById('frmC').textContent=S.f;
-  document.getElementById('anick').value=S.n;
-  document.getElementById('arank').value=S.rank;
-  document.getElementById('dburl').value=S.db;
+  document.getElementById('repC').textContent=S.r;document.getElementById('frmC').textContent=S.f;
+  document.getElementById('anick').value=S.n;document.getElementById('dburl').value=S.db;
   document.getElementById('admNick').textContent='👤 '+S.n;
-  document.getElementById('admRank').textContent=S.rank;
-  setDutyUI();upd();draw();renderProofs();renderShiftHist();
+  applySanctionUI();setDutyUI();upd();draw();renderProofs();renderShiftHist();
+  checkSanctions();
+  if(!S.siv)S.siv=setInterval(checkSanctions,8000);
 }
 
 function go(t){
   document.querySelectorAll('.scr').forEach(function(e){e.classList.remove('on')});
   document.getElementById('s-'+t).classList.add('on');
   document.querySelectorAll('.nbtn').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
+  logAct('Открыл вкладку: '+t);
   if(t==='team'){loadTeam();if(!S.tiv)S.tiv=setInterval(loadTeam,10000);}else{clearInterval(S.tiv);S.tiv=null;}
 }
 
-function chg(d){S.r=Math.max(0,S.r+d);if(d>0&&S.q>0)S.q--;if(d<0)S.q++;ss('at_r',S.r);document.getElementById('repC').textContent=S.r;document.getElementById('qC').textContent=S.q;draw();syncMe();}
+function chg(d){
+  if(S.muted){tst('У вас мут!');return}
+  S.r=Math.max(0,S.r+d);if(d>0&&S.q>0)S.q--;if(d<0)S.q++;
+  ss('at_r',S.r);document.getElementById('repC').textContent=S.r;document.getElementById('qC').textContent=S.q;draw();syncMe();
+  logAct('Нажал '+(d>0?'+1':'-1')+' репорт (стало '+S.r+')');
+}
 
 function duty(){
+  if(S.muted&&!S.on){tst('У вас мут!');return}
   if(!S.on){
-    S.on=1;S.st=Date.now();ss('at_on',1);ss('at_st',S.st);setDutyUI();syncMe();tst('Смена началась!');
+    S.on=1;S.st=Date.now();ss('at_on',1);ss('at_st',S.st);setDutyUI();syncMe();logAct('Нажал ON DUTY');tst('Смена началась!');
   }else{
     var c=curSec();S.last=c;S.day+=c;S.on=0;
     S.hist.unshift({nick:S.n,sec:c,date:new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})});
-    ss('at_hist',JSON.stringify(S.hist.slice(0,20)));
-    ss('at_on',0);ss('at_last',S.last);ss('at_day',S.day);setDutyUI();syncMe();tst('Отыграно: '+ft(c));
+    ss('at_hist',JSON.stringify(S.hist.slice(0,20)));ss('at_on',0);ss('at_last',S.last);ss('at_day',S.day);
+    setDutyUI();syncMe();logAct('Нажал OFF DUTY (отыграл '+ft(c)+')');tst('Отыграно: '+ft(c));
   }
 }
 
-function upd(){
-  var n=document.getElementById('tnick').value.trim()||'[Ник]';
-  document.getElementById('fprev').textContent='Игрок '+n+' получил наказание в виде '+document.getElementById('pun').value+' за нарушение пункта '+document.getElementById('rule').value+'. '+S.rank+': '+S.n;
-}
-
+function upd(){var n=document.getElementById('tnick').value.trim()||'[Ник]';document.getElementById('fprev').textContent='Игрок '+n+' получил наказание в виде '+document.getElementById('pun').value+' за нарушение пункта '+document.getElementById('rule').value+'. '+S.rank+': '+S.n;}
 function tpl(type){
   var n=document.getElementById('tnick').value.trim()||'[Ник]';
   if(type==='warn'){document.getElementById('pun').value='Warn';upd()}
-  else if(type==='unban'){document.getElementById('fprev').textContent='Аккаунт игрока '+n+' разблокирован. Приятной игры! '+S.rank+': '+S.n}
+  else if(type==='unban'){document.getElementById('fprev').textContent='Аккаунт игрока '+n+' разблокирован. '+S.rank+': '+S.n}
   else{document.getElementById('fprev').textContent='В жалобе отказано: недостаточно доказательств со стороны '+n+'. '+S.rank+': '+S.n}
+  logAct('Выбрал шаблон: '+type);
 }
-
-function cpFrm(){cp(document.getElementById('fprev').textContent);S.f++;ss('at_f',S.f);document.getElementById('frmC').textContent=S.f}
+function cpFrm(){
+  if(S.muted){tst('У вас мут!');return}
+  cp(document.getElementById('fprev').textContent);S.f++;ss('at_f',S.f);document.getElementById('frmC').textContent=S.f;
+  logAct('Скопировал форму наказания на '+(document.getElementById('tnick').value||'-'));
+}
 function rep(){
   var c=curSec(),tot=S.day+c;
+  logAct('Сгенерировал отчет за смену');
   oMod('📊 ОТЧЕТ ЗА СМЕНУ ('+new Date().toLocaleDateString('ru-RU')+')\n👤 '+S.rank+': '+S.n+'\n⏱ Смена: '+ft(S.on?c:S.last)+'\n🕒 Всего за день: '+ft(tot)+'\n🛡 Репортов: '+S.r+'\n📝 Форм: '+S.f,'Отчет за смену готов');
 }
 function oMod(b,t){document.getElementById('mt').textContent=t;document.getElementById('mbd').textContent=b;document.getElementById('mod').classList.add('on')}
 function cMod(){document.getElementById('mod').classList.remove('on')}
 function svCfg(){
-  var v=document.getElementById('anick').value.trim(),rk=document.getElementById('arank').value.trim(),d=document.getElementById('dburl').value.trim();
-  if(v){S.n=v;ss('at_n',v);}
-  if(rk){S.rank=rk;ss('at_rk',rk);}
-  S.db=d;ss('at_db',d);init();syncMe();go('home');tst('Сохранено');
+  var v=document.getElementById('anick').value.trim(),d=document.getElementById('dburl').value.trim();
+  if(v){S.n=v;ss('at_n',v);}S.db=d;ss('at_db',d);init();syncMe();logAct('Сохранил настройки');go('home');tst('Сохранено');
 }
-function rst(){S.r=0;S.f=0;S.day=0;S.last=0;S.on=0;ss('at_r',0);ss('at_f',0);ss('at_day',0);ss('at_last',0);ss('at_on',0);init();tst('Сброшено')}
+function rst(){S.r=0;S.f=0;S.day=0;S.last=0;S.on=0;ss('at_r',0);ss('at_f',0);ss('at_day',0);ss('at_last',0);ss('at_on',0);init();syncMe();logAct('Сбросил счетчики дня');tst('Сброшено')}
 function draw(){
   var d=[{d:'Пн',v:34},{d:'Вт',v:48},{d:'Ср',v:29},{d:'Чт',v:55},{d:'Пт',v:41},{d:'Сб',v:62},{d:'Вс',v:S.r}];
   var m=Math.max.apply(null,d.map(function(i){return i.v}).concat([1]));
